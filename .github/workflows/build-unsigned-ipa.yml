@@ -1,0 +1,112 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Archive and package
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
+        run: brew install xcodegen
+
+      - name: Generate local assets
+        run: python3 Scripts/generate_assets.py
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Archive unsigned app
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild \
+            -project Arcsmith.xcodeproj \
+            -scheme Arcsmith \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Arcsmith.xcarchive \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            ONLY_ACTIVE_ARCH=NO \
+            archive 2>&1 | tee build/xcodebuild.log
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP="build/Arcsmith.xcarchive/Products/Applications/Arcsmith.app"
+          if [ ! -d "$APP" ]; then
+            echo "Arcsmith.app was not produced"
+            exit 1
+          fi
+          rm -rf build/Payload
+          mkdir -p build/Payload
+          cp -R "$APP" build/Payload/Arcsmith.app
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent build/Payload build/Arcsmith-unsigned.ipa
+          shasum -a 256 build/Arcsmith-unsigned.ipa | tee build/Arcsmith-unsigned.ipa.sha256
+          ls -lh build/Arcsmith-unsigned.ipa
+          unzip -l build/Arcsmith-unsigned.ipa | head -30
+
+      - name: Write summary
+        if: always()
+        run: |
+          {
+            echo "## Arcsmith · 弧匠"
+            echo ""
+            if [ -f build/Arcsmith-unsigned.ipa ]; then
+              SIZE=$(du -h build/Arcsmith-unsigned.ipa | cut -f1)
+              HASH=$(shasum -a 256 build/Arcsmith-unsigned.ipa | cut -d' ' -f1)
+              echo "Unsigned iPad IPA built."
+              echo ""
+              echo "- Artifact: \`Arcsmith-unsigned.ipa\`"
+              echo "- Size: $SIZE"
+              echo "- SHA-256: \`$HASH\`"
+            else
+              echo "Build did not produce an IPA. See the log artifact."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload IPA
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arcsmith-unsigned-ipa
+          path: build/Arcsmith-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arcsmith-build-log
+          path: build/xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 7

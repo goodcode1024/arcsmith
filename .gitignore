@@ -1,0 +1,19 @@
+# Build output
+build/
+DerivedData/
+*.xcarchive
+*.ipa
+
+# Xcode / Swift Playgrounds generated state
+Arcsmith.xcodeproj/
+Arcsmith.swiftpm/.swiftpm/
+Arcsmith.swiftpm/.build/
+*.xcuserstate
+xcuserdata/
+.swiftpm/xcode/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
