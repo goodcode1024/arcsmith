@@ -20,7 +20,7 @@ enum SampleProject {
         post.position = SIMD3<Float>(0, 9, 0)
         project.bodies.append(post)
 
-        let barMesh = MeshBuilder.box(width: 84, height: 10, depth: 20)
+        let barMesh = MeshBuilder.box(width: 68, height: 10, depth: 20)
         var bar = CADBody(name: "Titanium Crossbar", mesh: barMesh, color: BodyColor.palette[0])
         bar.position = SIMD3<Float>(0, 112, 0)
         project.bodies.append(bar)
@@ -39,7 +39,7 @@ enum SampleProject {
         project.features = [
             Feature(title: "Sage Pad R", detail: "Cylinder · 42 × 8 mm", kind: .primitive),
             Feature(title: "Sage Pad L", detail: "Cylinder · 42 × 8 mm", kind: .primitive),
-            Feature(title: "Titanium Crossbar", detail: "Box · 84 × 10 × 20 mm", kind: .primitive),
+            Feature(title: "Titanium Crossbar", detail: "Box · 68 × 10 × 20 mm", kind: .primitive),
             Feature(title: "Copper Spine", detail: "Cylinder · 18 × 108 mm", kind: .primitive),
             Feature(title: "Copper Inlay", detail: "Torus · R34 / r2.2 mm", kind: .primitive),
             Feature(title: "Ink Base", detail: "Cylinder · 94 × 9 mm", kind: .primitive)

@@ -30,8 +30,8 @@ struct TopBar: View {
                             .font(.arc(14, weight: .semibold, rounded: true))
                             .foregroundStyle(Arc.text)
                             .lineLimit(1)
-                        Image(systemName: "pencil")
-                            .font(.system(size: 8, weight: .semibold))
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 7, weight: .semibold))
                             .foregroundStyle(Arc.textTertiary)
                     }
                     HStack(spacing: 5) {

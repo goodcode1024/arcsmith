@@ -32,6 +32,21 @@ and never calls an external API. Projects are plain local JSON documents.
 > parametric workflow, primitives, sketch-to-solid, booleans, direct transforms, measurement,
 > local documents and STL/OBJ export. The roadmap below lists the next kernel upgrades.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="Docs/Screenshots/library.png" width="270" alt="Arcsmith project library"></td>
+    <td align="center"><img src="Docs/Screenshots/studio.png" width="270" alt="Arcsmith studio with the headphone stand sample"></td>
+    <td align="center"><img src="Docs/Screenshots/sketch.png" width="270" alt="Arcsmith sketch mode toolbar"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Local project library</sub></td>
+    <td align="center"><sub>Direct modelling studio</sub></td>
+    <td align="center"><sub>Sketch → extrude workflow</sub></td>
+  </tr>
+</table>
+
 ## What is inside
 
 | | |

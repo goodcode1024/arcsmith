@@ -16,6 +16,7 @@ struct LibraryView: View {
                 VStack(alignment: .leading, spacing: 30) {
                     header
                     hero
+                    featureStrip
                     recentSection
                     footer
                 }
@@ -178,8 +179,7 @@ struct LibraryView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             HeroArtwork()
-                .frame(width: 310, height: 290)
-                .hiddenOnCompactWidth()
+                .frame(width: 220, height: 230)
         }
         .padding(28)
         .background(
@@ -206,6 +206,29 @@ struct LibraryView: View {
                 .strokeBorder(Arc.strokeStrong, lineWidth: 1)
         )
         .shadow(color: Color.black.opacity(0.35), radius: 30, y: 16)
+    }
+
+    private var featureStrip: some View {
+        LazyVGrid(
+            columns: [GridItem(.adaptive(minimum: 210, maximum: 360), spacing: 12)],
+            spacing: 12
+        ) {
+            FeatureTile(
+                symbol: "pencil.tip",
+                title: "Pencil-first",
+                detail: "Hover snapping, precise strokes and double-tap mode switching."
+            )
+            FeatureTile(
+                symbol: "cube.transparent",
+                title: "Real solids",
+                detail: "Sketch, extrude, boolean and measure with the local mesh kernel."
+            )
+            FeatureTile(
+                symbol: "lock.shield",
+                title: "Private by default",
+                detail: "No account, no cloud, no API. Every project stays on this iPad."
+            )
+        }
     }
 
     private var recentSection: some View {
@@ -318,6 +341,42 @@ struct LibraryView: View {
         } message: {
             Text("This permanently removes “\(deleteTarget?.name ?? "")” from this iPad.")
         }
+    }
+}
+
+private struct FeatureTile: View {
+    let symbol: String
+    let title: String
+    let detail: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 11) {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(Arc.accent)
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(Arc.accent.opacity(0.09)))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.arc(12, weight: .semibold, rounded: true))
+                    .foregroundStyle(Arc.text)
+                Text(detail)
+                    .font(.arc(10))
+                    .foregroundStyle(Arc.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.white.opacity(0.025))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Arc.stroke, lineWidth: 1)
+        )
     }
 }
 
@@ -469,17 +528,6 @@ private struct ProjectCard: View {
             Button(role: .destructive, action: onDelete) {
                 Label("Delete", systemImage: "trash")
             }
-        }
-    }
-}
-
-private extension View {
-    @ViewBuilder
-    func hiddenOnCompactWidth() -> some View {
-        if UIScreen.main.bounds.width > 900 {
-            self
-        } else {
-            EmptyView()
         }
     }
 }

@@ -190,8 +190,8 @@ final class CADSceneView: SCNView, UIGestureRecognizerDelegate, UIPencilInteract
             value += minorStep
         }
 
-        let minorNode = lineNode(segments: minor, color: UIColor(red: 0.23, green: 0.27, blue: 0.33, alpha: 1), opacity: 0.42)
-        let majorNode = lineNode(segments: major, color: UIColor(red: 0.38, green: 0.44, blue: 0.52, alpha: 1), opacity: 0.55)
+        let minorNode = lineNode(segments: minor, color: UIColor(red: 0.23, green: 0.27, blue: 0.33, alpha: 1), opacity: 0.30)
+        let majorNode = lineNode(segments: major, color: UIColor(red: 0.38, green: 0.44, blue: 0.52, alpha: 1), opacity: 0.45)
         let xNode = lineNode(segments: xAxis, color: UIColor(red: 0.92, green: 0.38, blue: 0.35, alpha: 1), opacity: 0.85)
         let zNode = lineNode(segments: zAxis, color: UIColor(red: 0.34, green: 0.60, blue: 0.96, alpha: 1), opacity: 0.85)
         for node in [minorNode, majorNode, xNode, zNode] {
@@ -434,21 +434,56 @@ final class CADSceneView: SCNView, UIGestureRecognizerDelegate, UIPencilInteract
         normals.reserveCapacity(mesh.triangleCount * 3)
         indices.reserveCapacity(mesh.triangleCount * 3)
 
+        let n = mesh.positions.count
+        var adjacentNormals = [[SIMD3<Float>]](repeating: [], count: n)
+        var faceNormals: [SIMD3<Float>] = []
+        faceNormals.reserveCapacity(mesh.triangleCount)
+
         var i = 0
         while i + 2 < mesh.indices.count {
             let a = mesh.positions[Int(mesh.indices[i])]
             let b = mesh.positions[Int(mesh.indices[i + 1])]
             let c = mesh.positions[Int(mesh.indices[i + 2])]
-            let normal = simd_cross(b - a, c - a)
-            if simd_length(normal) > 0.0000001 {
-                let n = simd_normalize(normal)
-                let base = UInt32(vertices.count)
-                for point in [a, b, c] {
-                    vertices.append(SCNVector3(point.x, point.y, point.z))
-                    normals.append(SCNVector3(n.x, n.y, n.z))
+            let cross = simd_cross(b - a, c - a)
+            if simd_length(cross) > 0.0000001 {
+                let normal = simd_normalize(cross)
+                faceNormals.append(normal)
+                for index in [mesh.indices[i], mesh.indices[i + 1], mesh.indices[i + 2]] {
+                    adjacentNormals[Int(index)].append(normal)
                 }
-                indices.append(contentsOf: [base, base + 1, base + 2])
+            } else {
+                faceNormals.append(SIMD3<Float>(0, 1, 0))
             }
+            i += 3
+        }
+
+        // Angle-weighted smoothing keeps cylinders and spheres silky while
+        // preserving the crisp 90-degree edges of boxes and extrusions.
+        let creaseCosine = cos(Float(35).radians)
+        i = 0
+        var faceIndex = 0
+        while i + 2 < mesh.indices.count {
+            let ia = mesh.indices[i]
+            let ib = mesh.indices[i + 1]
+            let ic = mesh.indices[i + 2]
+            let a = mesh.positions[Int(ia)]
+            let b = mesh.positions[Int(ib)]
+            let c = mesh.positions[Int(ic)]
+            let faceNormal = faceNormals[faceIndex]
+            faceIndex += 1
+
+            let base = UInt32(vertices.count)
+            for pair in [(ia, a), (ib, b), (ic, c)] {
+                let incident = adjacentNormals[Int(pair.0)]
+                var sum = SIMD3<Float>.zero
+                for candidate in incident where simd_dot(candidate, faceNormal) >= creaseCosine {
+                    sum += candidate
+                }
+                let smooth = simd_length(sum) > 0.000001 ? simd_normalize(sum) : faceNormal
+                vertices.append(SCNVector3(pair.1.x, pair.1.y, pair.1.z))
+                normals.append(SCNVector3(smooth.x, smooth.y, smooth.z))
+            }
+            indices.append(contentsOf: [base, base + 1, base + 2])
             i += 3
         }
 

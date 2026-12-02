@@ -58,6 +58,7 @@ jobs:
           xcrun simctl launch "$UDID" com.goodcode1024.arcsmith --demoSketch
           sleep 7
           xcrun simctl io "$UDID" screenshot Docs/Screenshots/sketch.png
+          sips -Z 1400 Docs/Screenshots/*.png
           ls -lh Docs/Screenshots
 
       - name: Commit screenshots

@@ -149,26 +149,12 @@ struct ContextBar: View {
                 .foregroundStyle(Arc.textTertiary)
                 .lineLimit(1)
 
-            Rectangle()
-                .fill(Arc.stroke)
-                .frame(width: 1, height: 16)
-                .padding(.horizontal, 2)
-
-            ForEach([CameraPreset.iso, .top, .front, .right], id: \.id) { preset in
-                Button(preset.title) {
-                    model.requestCamera(preset)
-                }
-                .font(.arc(10, weight: .medium, rounded: true))
-                .foregroundStyle(Arc.textSecondary)
-                .buttonStyle(.plain)
-            }
-
             Spacer(minLength: 8)
 
             HStack(spacing: 4) {
                 Image(systemName: "pencil.tip")
                     .font(.system(size: 10))
-                Text("Pencil: double-tap to sketch")
+                Text("Pencil ready")
                     .font(.arc(9))
             }
             .foregroundStyle(Arc.cyan.opacity(0.85))
