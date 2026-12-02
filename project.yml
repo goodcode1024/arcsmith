@@ -44,6 +44,7 @@ targets:
       base:
         PRODUCT_NAME: Arcsmith
         PRODUCT_MODULE_NAME: Arcsmith
+        TARGETED_DEVICE_FAMILY: "2"
         INFOPLIST_FILE: Arcsmith.swiftpm/AppInfo.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"

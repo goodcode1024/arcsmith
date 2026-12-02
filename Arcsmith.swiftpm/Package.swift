@@ -40,10 +40,7 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "Arcsmith",
-            path: "Sources/Arcsmith",
-            resources: [
-                .process("Assets.xcassets")
-            ]
+            path: "Sources/Arcsmith"
         )
     ]
 )
