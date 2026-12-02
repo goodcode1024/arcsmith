@@ -6,7 +6,7 @@ on:
     branches: [ main, master ]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ipa-${{ github.ref }}
@@ -101,6 +101,22 @@ jobs:
           path: build/Arcsmith-unsigned.ipa
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish latest unsigned IPA
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="unsigned-latest"
+          TITLE="Arcsmith · unsigned iPad IPA"
+          NOTES="Unsigned build of Arcsmith / 弧匠, compiled from commit $GITHUB_SHA by GitHub Actions. Install with AltStore, Sideloadly, TrollStore or your own signing workflow. Requires iPadOS 17 or later."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
+          else
+            gh release create "$TAG" --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA" --prerelease
+          fi
+          gh release upload "$TAG" build/Arcsmith-unsigned.ipa build/Arcsmith-unsigned.ipa.sha256 --clobber
 
       - name: Upload build log on failure
         if: failure()

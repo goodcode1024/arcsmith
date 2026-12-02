@@ -198,6 +198,7 @@ final class CADModel: ObservableObject {
         project.isSample = true
         selectedBodyID = project.bodies.first?.id
         touch()
+        requestCamera(.frame)
         showToast("Studio sample loaded", symbol: "sparkles")
     }
 

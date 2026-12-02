@@ -278,8 +278,9 @@ final class CADSceneView: SCNView, UIGestureRecognizerDelegate, UIPencilInteract
         orbitPan.isEnabled = tool != .sketch
 
         let visibleIDs = Set(project.bodies.map(\.id))
-        for (id, node) in bodyNodes where !visibleIDs.contains(id) {
-            node.removeFromParentNode()
+        let staleIDs = bodyNodes.keys.filter { !visibleIDs.contains($0) }
+        for id in staleIDs {
+            bodyNodes[id]?.removeFromParentNode()
             bodyNodes.removeValue(forKey: id)
             bodyRevisions.removeValue(forKey: id)
             bodyMaterials.removeValue(forKey: id)

@@ -1,0 +1,35 @@
+name: Validate Swift Playgrounds package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - "Arcsmith.swiftpm/**"
+      - ".github/workflows/validate-swiftpm.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show package destinations
+        working-directory: Arcsmith.swiftpm
+        run: xcodebuild -list
+      - name: Build the App Playground package for iPad Simulator
+        working-directory: Arcsmith.swiftpm
+        run: |
+          set -o pipefail
+          mkdir -p ../build
+          xcodebuild \
+            -scheme Arcsmith \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ../build/PackageDerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee ../build/package-check.log
