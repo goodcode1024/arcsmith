@@ -34,7 +34,7 @@ let package = Package(
                 .portraitUpsideDown(.when(deviceFamilies: [.pad]))
             ],
             appCategory: .graphicsDesign,
-            additionalInfoPlistContentFilePath: "AppInfo.plist"
+            additionalInfoPlistContentFilePath: "AppPlaygroundInfo.plist"
         )
     ],
     targets: [
