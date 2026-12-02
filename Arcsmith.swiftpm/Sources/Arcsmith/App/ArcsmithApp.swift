@@ -36,6 +36,9 @@ struct RootView: View {
                 app.activeModel?.saveNow()
             }
         }
+        .onAppear {
+            handleLaunchArguments()
+        }
         .alert("Arcsmith", isPresented: Binding(
             get: { app.errorMessage != nil },
             set: { if !$0 { app.errorMessage = nil } }
@@ -44,5 +47,22 @@ struct RootView: View {
         } message: {
             Text(app.errorMessage ?? "Something went wrong.")
         }
+    }
+
+    private func handleLaunchArguments() {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.contains("--demoSample") || arguments.contains("--demoSketch") else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            app.openSample()
+        }
+        if arguments.contains("--demoSketch") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                app.activeModel?.setTool(.sketch)
+                app.activeModel?.setSketchTool(.rectangle)
+                app.activeModel?.requestCamera(.iso)
+            }
+        }
+        #endif
     }
 }

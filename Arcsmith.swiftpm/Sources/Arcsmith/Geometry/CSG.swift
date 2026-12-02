@@ -121,13 +121,27 @@ struct CSGPolygon {
 
     init?(vertices: [CSGVertex]) {
         guard vertices.count >= 3 else { return nil }
-        guard let plane = CSGPlane(
-            a: vertices[0].position,
-            b: vertices[1].position,
-            c: vertices[2].position
-        ) else { return nil }
+        // Clipped polygons can begin with collinear points; search for a
+        // non-degenerate triangle so a valid plane is always found.
+        guard let plane = CSGPolygon.plane(for: vertices) else { return nil }
         self.vertices = vertices
         self.plane = plane
+    }
+
+    private static func plane(for vertices: [CSGVertex]) -> CSGPlane? {
+        let origin = vertices[0].position
+        for i in 1..<(vertices.count - 1) {
+            for j in (i + 1)..<vertices.count {
+                if let plane = CSGPlane(
+                    a: origin,
+                    b: vertices[i].position,
+                    c: vertices[j].position
+                ) {
+                    return plane
+                }
+            }
+        }
+        return nil
     }
 
     func flipped() -> CSGPolygon? {
