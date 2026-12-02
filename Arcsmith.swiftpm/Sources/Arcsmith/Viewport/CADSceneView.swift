@@ -368,9 +368,9 @@ final class CADSceneView: SCNView, UIGestureRecognizerDelegate, UIPencilInteract
         applyCamera(animated: animated)
     }
 
-    // MARK: - Body rendering
+    // MARK: - CADBody rendering
 
-    private func rebuildBodyNode(_ node: SCNNode, body: Body) {
+    private func rebuildBodyNode(_ node: SCNNode, body: CADBody) {
         let render = renderGeometry(mesh: body.mesh)
         node.geometry = render
         node.categoryBitMask = 1
@@ -408,7 +408,7 @@ final class CADSceneView: SCNView, UIGestureRecognizerDelegate, UIPencilInteract
         }
     }
 
-    private func applySelectionAppearance(_ node: SCNNode, body: Body, selected: Bool) {
+    private func applySelectionAppearance(_ node: SCNNode, body: CADBody, selected: Bool) {
         if let material = bodyMaterials[body.id] {
             material.emission.contents = selected ? accent : UIColor.black
             material.emission.intensity = selected ? 0.18 : 0
@@ -604,7 +604,7 @@ final class CADSceneView: SCNView, UIGestureRecognizerDelegate, UIPencilInteract
 
         // Draw small handles at the ends of the last committed sketch line.
         if let lastShape = draft.shapes.last {
-            var handles: [SIMD3<Float>] = []
+            var handles: [SIMD2<Float>] = []
             switch lastShape.kind {
             case let .line(a, b):
                 handles = [a, b]
@@ -919,10 +919,10 @@ final class CADSceneView: SCNView, UIGestureRecognizerDelegate, UIPencilInteract
             planeNormal: frame.normal
         ) else { return nil }
         let local = frame.local(from: world)
-        return snap(local: local)
+        return snappedLocal(local)
     }
 
-    private func snap(local: SIMD2<Float>) -> SIMD2<Float> {
+    private func snappedLocal(_ local: SIMD2<Float>) -> SIMD2<Float> {
         var result = snap(local, to: 1)
         var best = Float(2.2)
         for candidate in snapCandidates {
@@ -959,7 +959,7 @@ final class CADSceneView: SCNView, UIGestureRecognizerDelegate, UIPencilInteract
         return false
     }
 
-    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+    override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         if gestureRecognizer === sketchPan {
             return activeTool == .sketch
         }

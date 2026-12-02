@@ -121,7 +121,7 @@ struct TopBar: View {
             } label: {
                 Image(systemName: "sidebar.trailing")
             }
-            .buttonStyle(ArcIconButtonStyle(size: 32, selected: showInspector))
+            .buttonStyle(ArcIconButtonStyle(selected: showInspector, size: 32))
             .accessibilityLabel("Inspector")
 
             Menu {

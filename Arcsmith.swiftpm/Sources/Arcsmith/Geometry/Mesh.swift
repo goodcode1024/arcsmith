@@ -7,7 +7,7 @@ struct BoundingBox {
 
     var center: SIMD3<Float> { (min + max) * 0.5 }
     var size: SIMD3<Float> { max - min }
-    var radius: Float { max(0.001, simd_length(size) * 0.5) }
+    var radius: Float { Swift.max(0.001, simd_length(size) * 0.5) }
     var isEmpty: Bool { min.x > max.x || min.y > max.y || min.z > max.z }
 
     static let zero = BoundingBox(min: .zero, max: .zero)

@@ -32,7 +32,7 @@ struct BodyColor: Codable, Equatable, Hashable, Identifiable {
     static let defaultColor = BodyColor(name: "Titanium", red: 0.73, green: 0.76, blue: 0.80)
 }
 
-struct Body: Identifiable, Codable, Equatable {
+struct CADBody: Identifiable, Codable, Equatable {
     var id: UUID
     var name: String
     var mesh: Mesh
@@ -83,7 +83,7 @@ struct Body: Identifiable, Codable, Equatable {
         return String(format: "%.1f × %.1f × %.1f mm", size.x, size.y, size.z)
     }
 
-    func duplicated() -> Body {
+    func duplicated() -> CADBody {
         var copy = self
         copy.id = UUID()
         copy.name = "\(name) copy"
@@ -103,7 +103,7 @@ enum FeatureKind: String, Codable {
     case file
 }
 
-struct Feature: Identifiable, Codable {
+struct Feature: Identifiable, Codable, Equatable {
     var id: UUID = UUID()
     var title: String
     var detail: String
@@ -117,7 +117,7 @@ struct Project: Identifiable, Codable, Equatable {
     var name: String
     var createdAt: Date
     var modifiedAt: Date
-    var bodies: [Body]
+    var bodies: [CADBody]
     var features: [Feature]
     var isSample: Bool = false
 

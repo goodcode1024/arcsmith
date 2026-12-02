@@ -25,7 +25,7 @@ enum MeshExportFormat: String, CaseIterable, Identifiable {
 }
 
 enum MeshIO {
-    static func data(for format: MeshExportFormat, bodies: [Body], projectName: String) -> Data {
+    static func data(for format: MeshExportFormat, bodies: [CADBody], projectName: String) -> Data {
         switch format {
         case .stl:
             return binarySTL(bodies: bodies, name: projectName)
@@ -36,7 +36,7 @@ enum MeshIO {
 
     static func write(
         format: MeshExportFormat,
-        bodies: [Body],
+        bodies: [CADBody],
         projectName: String,
         to url: URL
     ) throws {
@@ -44,7 +44,7 @@ enum MeshIO {
         try data.write(to: url, options: .atomic)
     }
 
-    private static func binarySTL(bodies: [Body], name: String) -> Data {
+    private static func binarySTL(bodies: [CADBody], name: String) -> Data {
         var triangles: [(SIMD3<Float>, SIMD3<Float>, SIMD3<Float>)] = []
         for body in bodies where body.isVisible {
             let mesh = body.worldMesh
@@ -82,7 +82,7 @@ enum MeshIO {
         return data
     }
 
-    private static func obj(bodies: [Body], name: String) -> Data {
+    private static func obj(bodies: [CADBody], name: String) -> Data {
         var lines: [String] = [
             "# Arcsmith / 弧匠",
             "# Project: \(name)",
@@ -114,14 +114,14 @@ enum MeshIO {
 private extension Data {
     mutating func appendLE<T: FixedWidthInteger>(_ value: T) {
         var little = value.littleEndian
-        withUnsafeBytes(of: &little) { buffer in
+        Swift.withUnsafeBytes(of: &little) { buffer in
             append(contentsOf: buffer)
         }
     }
 
     mutating func appendLE(_ value: Float) {
         var bits = value.bitPattern.littleEndian
-        withUnsafeBytes(of: &bits) { buffer in
+        Swift.withUnsafeBytes(of: &bits) { buffer in
             append(contentsOf: buffer)
         }
     }

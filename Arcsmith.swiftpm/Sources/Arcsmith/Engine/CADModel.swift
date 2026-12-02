@@ -110,7 +110,7 @@ final class CADModel: ObservableObject {
         try? store.prepare()
     }
 
-    var selectedBody: Body? {
+    var selectedBody: CADBody? {
         guard let id = selectedBodyID else { return nil }
         return project.bodies.first { $0.id == id }
     }
@@ -177,7 +177,7 @@ final class CADModel: ObservableObject {
         }
     }
 
-    func body(with id: UUID) -> Body? {
+    func body(with id: UUID) -> CADBody? {
         project.bodies.first { $0.id == id }
     }
 
@@ -212,7 +212,7 @@ final class CADModel: ObservableObject {
         }
         recordUndo()
         let color = BodyColor.palette[project.bodies.count % BodyColor.palette.count]
-        let body = Body(
+        let body = CADBody(
             name: uniqueName(kind.title),
             mesh: mesh,
             color: color
@@ -284,7 +284,7 @@ final class CADModel: ObservableObject {
             )
         } else {
             recordUndo()
-            let body = Body(
+            let body = CADBody(
                 name: uniqueName("Extrusion"),
                 mesh: extruded,
                 color: BodyColor.palette[project.bodies.count % BodyColor.palette.count]
@@ -335,7 +335,7 @@ final class CADModel: ObservableObject {
         return true
     }
 
-    // MARK: - Body editing
+    // MARK: - CADBody editing
 
     func renameBody(_ id: UUID, to newName: String) {
         let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -425,7 +425,7 @@ final class CADModel: ObservableObject {
         project.log("Duplicate", detail: body.name, kind: .transform)
         selectedBodyID = body.id
         touch()
-        showToast("Body duplicated", symbol: "square.on.square")
+        showToast("CADBody duplicated", symbol: "square.on.square")
     }
 
     func deleteSelected() {
@@ -438,7 +438,7 @@ final class CADModel: ObservableObject {
         project.log("Delete", detail: body.name, kind: .transform)
         selectedBodyID = nil
         touch()
-        showToast("Body deleted", symbol: "trash")
+        showToast("CADBody deleted", symbol: "trash")
     }
 
     private func updateBodyMesh(_ id: UUID, mesh: Mesh, clearTransform: Bool) {

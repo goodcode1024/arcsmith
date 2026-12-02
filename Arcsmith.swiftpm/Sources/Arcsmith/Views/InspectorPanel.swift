@@ -4,7 +4,7 @@ struct InspectorPanel: View {
     @ObservedObject var model: CADModel
     @State private var nameDraft = ""
     @State private var showDeleteConfirmation = false
-    @State private var renameTarget: Body?
+    @State private var renameTarget: CADBody?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -25,11 +25,11 @@ struct InspectorPanel: View {
         }
         .frame(width: 300)
         .arcPanel(radius: 24)
-        .alert("Rename Body", isPresented: Binding(
+        .alert("Rename CADBody", isPresented: Binding(
             get: { renameTarget != nil },
             set: { if !$0 { renameTarget = nil } }
         )) {
-            TextField("Body name", text: $nameDraft)
+            TextField("CADBody name", text: $nameDraft)
             Button("Cancel", role: .cancel) { renameTarget = nil }
             Button("Rename") {
                 if let target = renameTarget {
@@ -83,7 +83,7 @@ struct InspectorPanel: View {
     }
 
     @ViewBuilder
-    private func bodyDetails(_ body: Body) -> some View {
+    private func bodyDetails(_ body: CADBody) -> some View {
         VStack(alignment: .leading, spacing: 15) {
             HStack(spacing: 11) {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
@@ -256,7 +256,7 @@ struct InspectorPanel: View {
         }
     }
 
-    private func binding(for body: Body, axis: Int) -> Binding<Float> {
+    private func binding(for body: CADBody, axis: Int) -> Binding<Float> {
         Binding(
             get: {
                 guard let current = model.body(with: body.id) else { return 0 }
@@ -272,7 +272,7 @@ struct InspectorPanel: View {
         )
     }
 
-    private func rotationBinding(for body: Body) -> Binding<Float> {
+    private func rotationBinding(for body: CADBody) -> Binding<Float> {
         Binding(
             get: { model.body(with: body.id)?.rotation.y ?? 0 },
             set: { newValue in
@@ -283,7 +283,7 @@ struct InspectorPanel: View {
         )
     }
 
-    private func scaleBinding(for body: Body) -> Binding<Float> {
+    private func scaleBinding(for body: CADBody) -> Binding<Float> {
         Binding(
             get: { model.body(with: body.id)?.scale ?? 1 },
             set: { model.setScale($0, for: body.id) }
@@ -313,7 +313,7 @@ struct InspectorPanel: View {
         }
     }
 
-    private func sceneRow(_ body: Body) -> some View {
+    private func sceneRow(_ body: CADBody) -> some View {
         HStack(spacing: 8) {
             Button {
                 model.select(body.id)

@@ -22,7 +22,7 @@ struct ExportSheet: View {
     @State private var scope: ExportScope = .all
     @State private var errorMessage: String?
 
-    private var bodies: [Body] {
+    private var bodies: [CADBody] {
         if scope == .selected, let id = model.selectedBodyID {
             return model.project.bodies.filter { $0.id == id }
         }

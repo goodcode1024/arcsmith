@@ -6,7 +6,7 @@ struct BooleanSheet: View {
     @State private var operation: BooleanOperation = .subtract
     @State private var toolID: UUID?
 
-    private var candidates: [Body] {
+    private var candidates: [CADBody] {
         model.project.bodies.filter { $0.id != model.selectedBodyID }
     }
 
@@ -155,7 +155,7 @@ struct BooleanSheet: View {
         }
     }
 
-    private func resultSummary(target: Body, tool: Body) -> some View {
+    private func resultSummary(target: CADBody, tool: CADBody) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "info.circle")
                 .font(.system(size: 11))
